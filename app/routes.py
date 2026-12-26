@@ -5,6 +5,26 @@ from app.services.auth_services import token_required
 
 activities_bp = Blueprint("activities", __name__)
 
+def validate_activity(data):
+    for field in ["min_age", "max_age"]:
+        if field in data and data[field] is not None:
+            if not isinstance(data[field], (int, float)) or data[field] < 0:
+                return f"{field} must be a non-negative number"
+
+    if "location" in data:
+        if data["location"] not in ["inside", "outside", None]:
+            return "location must be inside or outside"
+
+    if "noise_level" in data:
+        if data["noise_level"] not in ["quiet", "loud", None]:
+            return "noise_level must be quiet or loud"
+
+    if "duration" in data:
+        if data["duration"] not in ["quick", "longer", None]:
+            return "duration must be quick or longer"
+
+    return None
+
 @activities_bp.route("/health", methods=["GET"])
 def health():
     return {"status": "ok"}, 200
@@ -13,6 +33,18 @@ def health():
 @token_required
 def create_activity():
     data = request.get_json(silent=True) or {}
+    
+    error = validate_activity(data)
+    if error:
+        return jsonify({"error": error}), 400
+
+    min_age = data.get("min_age")
+    max_age = data.get("max_age")
+
+    if min_age is not None and max_age is not None:
+        if min_age > max_age:
+            return jsonify({"error": "min_age cannot exceed max_age"}), 400
+
 
     if not data.get("title"):
         return jsonify({"error": "title is required"}), 400
@@ -148,6 +180,17 @@ def update_activity(activity_id):
         return jsonify({"error": "Forbidden"}), 403
 
     data = request.get_json(silent=True) or {}
+
+    error = validate_activity(data)
+    if error:
+        return jsonify({"error": error}), 400
+    
+    min_age = data.get("min_age", activity.min_age)
+    max_age = data.get("max_age", activity.max_age)
+    
+    if min_age is not None and max_age is not None:
+        if min_age > max_age:
+            return jsonify({"error": "min_age cannot exceed max_age"}), 400
 
     if "title" in data:
         if not data["title"]:
