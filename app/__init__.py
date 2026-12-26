@@ -21,5 +21,8 @@ def create_app(config_name="development"):
     from app.auth import auth_bp
     app.register_blueprint(auth_bp)
 
+    from app.children import children_bp
+    app.register_blueprint(children_bp)
+
 
     return app
