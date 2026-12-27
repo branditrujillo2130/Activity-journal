@@ -1,0 +1,31 @@
+services:
+  web:
+    build: .
+    ports:
+      - "5000:5000"
+    environment:
+      DATABASE_URL: postgresql+psycopg2://journal:journal_dev@db:5432/activity_journal
+      JWT_SECRET: ${JWT_SECRET:?Set JWT_SECRET in .env}
+    depends_on:
+      db:
+        condition: service_healthy
+    command: >
+      sh -c "flask --app 'app:create_app(\"production\")' db upgrade &&
+      exec gunicorn --bind 0.0.0.0:5000 'app:create_app(\"production\")'"
+
+  db:
+    image: postgres:16
+    environment:
+      POSTGRES_USER: journal
+      POSTGRES_PASSWORD: journal_dev
+      POSTGRES_DB: activity_journal
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U journal -d activity_journal"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+volumes:
+  postgres_data:
