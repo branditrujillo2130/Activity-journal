@@ -9,4 +9,4 @@ COPY . .
 
 EXPOSE 5000
 
-CMD ["gunicorn", "--bind", "0.0.0.0:5000", "app:create_app('production')"]
+CMD flask --app 'app:create_app("production")' db upgrade && exec gunicorn --bind 0.0.0.0:5000 'app:create_app("production")'
