@@ -33,7 +33,7 @@ def upgrade():
         batch_op.add_column(sa.Column('location', sa.String(length=20), nullable=True))
         batch_op.add_column(sa.Column('noise_level', sa.String(length=20), nullable=True))
         batch_op.add_column(sa.Column('duration', sa.String(length=20), nullable=True))
-        batch_op.add_column(sa.Column('completed', sa.Boolean(), server_default=sa.text('0'), nullable=False))
+        batch_op.add_column(sa.Column('completed', sa.Boolean(), server_default=sa.false(), nullable=False))
         batch_op.create_foreign_key('fk_activities_child_id', 'children', ['child_id'], ['id'])
 
     # ### end Alembic commands ###

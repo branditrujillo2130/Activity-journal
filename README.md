@@ -28,7 +28,6 @@
 
    ```bash
    pip install -r requirements.txt
-   ```# This is how I did it last lesson
 
 
 ## Environment Variables
